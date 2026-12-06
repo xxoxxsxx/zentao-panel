@@ -154,10 +154,12 @@ test('real client entry registers both command names in the commandview seat and
   };
   plugin.apply(ctx);
   const commands = registrations.filter((item) => item.name === 'conversation.chat.commandview');
-  assert.deepEqual(commands.map((item) => item.key), ['zentao', 'zentao-mine']);
+  assert.deepEqual(commands.map((item) => item.key), ['zentao', 'zentao-mine', 'zentao-help']);
   const tools = registrations.filter((item) => item.name === 'tool.call.toolview');
-  assert.equal(tools.length, 4);
+  assert.deepEqual(tools.map((item) => item.key).sort(),
+    ['zentao_bug', 'zentao_bugs', 'zentao_create_story', 'zentao_draft_story', 'zentao_stories', 'zentao_story']);
   commands[1].inject().openRecord({ entity: 'bug', id: 101, product: 7 });
-  assert.deepEqual(navigations, ['zentao']);
+  commands[1].inject().openDraft({ productId: 7, title: 'draft' });
+  assert.deepEqual(navigations, ['zentao', 'zentao']);
   assert.ok(registrations.some((item) => item.name === 'main'));
 });

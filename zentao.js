@@ -573,7 +573,7 @@ class ZenTaoClient {
     const branches = entries
       .filter(([id]) => id != null && String(id) !== '0')
       .map(([id, name]) => ({ id: Number(id), name: name || String(id) }));
-    return { reviewers: [...new Set(reviewers)], branches };
+    return { name: String(product.name ?? ''), reviewers: [...new Set(reviewers)], branches };
   }
 
   /**

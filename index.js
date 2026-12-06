@@ -3,7 +3,7 @@ import { ZenTaoClient, ROUTE_PREFIX } from './zentao.js';
 const name = 'zentao-panel';
 
 /** The route carrier, the trust fence guarding every route, and the tool registry. */
-const inject = ['webServer', 'connection', 'tools', 'configEditor'];
+const inject = ['webServer', 'connection', 'tools', 'configEditor', 'approval'];
 
 /** Connection-setting defaults applied when the user has not configured anything. */
 const CONNECTION_DEFAULTS = {
@@ -35,6 +35,10 @@ const Config = {
 };
 
 const MAX_BODY_BYTES = 64 * 1024;
+/** Option lists mirroring the ZenTao story form's lang lists (host side). */
+const STORY_CATEGORIES = ['feature', 'interface', 'performance', 'safe', 'experience', 'improve', 'other'];
+const STORY_SOURCES = ['customer', 'user', 'po', 'market', 'service', 'operation', 'support', 'competitor', 'partner', 'dev', 'tester', 'bug', 'forum', 'other'];
+const STORY_PRIORITIES = ['1', '2', '3', '4'];
 const MAX_PAGE_BUGS = 200;
 /** Per-account tool call budget per process hour (write operations stay out of scope). */
 const TOOL_RATE_LIMIT = { windowMs: 60 * 60 * 1000, max: 240 };
@@ -247,6 +251,82 @@ function apply(ctx, config) {
         } catch (error) {
           return { ok: false, code: 'write-failed', message: describeError(error) };
         }
+      }
+      case 'draftStory': {
+        if (!client.configured) return { ok: false, code: 'not-configured', message: '尚未配置禅道连接' };
+        const productId = Number(args.productId);
+        if (!Number.isInteger(productId) || productId <= 0) return { ok: false, code: 'bad-request', message: 'productId 必须是正整数' };
+        const title = String(args.title ?? '').trim();
+        if (!title) return { ok: false, code: 'bad-request', message: '需求名称不能为空' };
+        const notes = [];
+        const clean = (value, max) => String(value ?? '').trim().slice(0, max);
+        const draft = {
+          productId,
+          title: clean(title, 255),
+          spec: clean(args.spec, 20000),
+          verify: clean(args.verify, 20000),
+          category: STORY_CATEGORIES.includes(args.category) ? args.category : 'feature',
+          pri: STORY_PRIORITIES.includes(String(args.pri)) ? String(args.pri) : '3',
+          estimate: args.estimate == null || args.estimate === '' ? '' : String(Number(args.estimate)),
+          source: '',
+          sourceNote: clean(args.sourceNote, 500),
+          keywords: clean(args.keywords, 255),
+          assignedTo: '',
+          reviewer: [],
+          mailto: [],
+          module: null,
+          plan: null,
+          branch: args.branch != null && args.branch !== '' ? Number(args.branch) : null,
+          needNotReview: args.needNotReview === true,
+        };
+        if (args.estimate != null && args.estimate !== '' && !Number.isFinite(Number(args.estimate))) notes.push('预计工时不是数字，已忽略');
+        if (args.source) {
+          if (STORY_SOURCES.includes(args.source)) draft.source = args.source;
+          else notes.push(`来源「${String(args.source)}」不在可选列表，已忽略`);
+        }
+        const users = await client.users().catch(() => []);
+        const findUser = query => {
+          const key = String(query ?? '').trim();
+          if (!key) return null;
+          return users.find(user => user.account === key)
+            ?? users.find(user => user.realname === key)
+            ?? users.find(user => user.realname && user.realname.includes(key))
+            ?? null;
+        };
+        const resolveList = (value, label) => {
+          if (!Array.isArray(value)) return [];
+          const matched = [];
+          for (const item of value) {
+            const user = findUser(item);
+            if (user) matched.push(user.account);
+            else notes.push(`${label}「${String(item)}」未匹配到账号，请在面板中手动选择`);
+          }
+          return [...new Set(matched)];
+        };
+        draft.assignedTo = resolveList([args.assignedTo], '指派给')[0] ?? '';
+        draft.reviewer = resolveList(args.reviewer, '评审人');
+        draft.mailto = resolveList(args.mailto, '抄送给');
+        const modules = await client.storyModules(productId).catch(() => []);
+        if (args.module != null && args.module !== '') {
+          const wanted = String(args.module);
+          const match = modules.find(item => String(item.id) === wanted)
+            ?? modules.find(item => item.name === wanted)
+            ?? modules.find(item => item.name.includes(wanted));
+          if (match) draft.module = match.id;
+          else notes.push(`模块「${wanted}」未匹配到，请在面板中手动选择`);
+        }
+        const plans = await client.productPlans(productId).catch(() => []);
+        if (args.plan != null && args.plan !== '') {
+          const wanted = String(args.plan);
+          const match = plans.find(item => String(item.id) === wanted)
+            ?? plans.find(item => item.title === wanted)
+            ?? plans.find(item => item.title.includes(wanted));
+          if (match) draft.plan = match.id;
+          else notes.push(`计划「${wanted}」未匹配到，请在面板中手动选择`);
+        }
+        let productName = '';
+        try { productName = (await client.productMeta(productId)).name; } catch { /* the card falls back to the id */ }
+        return { ok: true, draft: { ...draft, productName }, notes };
       }
       // --- Write operations (guarded by the allowWrites switch) ---
       case 'write': {
@@ -521,6 +601,11 @@ function apply(ctx, config) {
         return commandResult(result);
       },
     }), 'zentao-panel: command zentao-mine');
+    child.effect(() => child.commands.register({
+      name: 'zentao-help',
+      description: '查看禅道面板的使用说明（不产生模型消息）',
+      handler: () => ({ kind: 'success', text: JSON.stringify({ format: 'zentao.command', version: 1, view: 'help' }) }),
+    }), 'zentao-panel: command zentao-help');
   });
 
   // --- System prompt section: tell the agent what this data source is for ---
@@ -532,7 +617,8 @@ function apply(ctx, config) {
       text: [
         'ZenTao (禅道) 缺陷与需求数据可以通过 zentao_* 工具读取：',
         '- zentao_products 取得产品 id；zentao_bugs / zentao_stories 按产品列表；zentao_bug / zentao_story 读单条详情（含复现步骤、验收标准与附件 id）。',
-        '- 这些工具是只读的。创建、指派、解决、关闭、激活等写操作只能在禅道面板里由用户确认执行，不能声称已经修改了工单。',
+        '- 用户想提研发需求时：zentao_draft_story 生成草稿卡（只读，面板表单会预填，由用户确认保存）；用户明确要求直接创建时用 zentao_create_story（真实写入，需用户在审批卡中确认）。',
+        '- 指派、解决、关闭、激活等其他写操作只能在禅道面板里由用户确认执行，不能声称已经修改了工单。',
         '- 需要展示工单内容时优先读详情，把长文本概括后回答；不要一次拉取全部产品。',
       ].join('\n'),
     }), 'zentao-panel: prompt section');
@@ -658,6 +744,92 @@ function apply(ctx, config) {
     presentCall: presentCall('Read ZenTao file metadata'),
     isConcurrencySafe: () => true,
   }), 'zentao-panel: tool zentao_file');
+
+  ctx.effect(() => ctx.tools.register({
+    name: 'zentao_draft_story',
+    description: '把用户想提的研发需求整理成草稿（不写入禅道）：解析产品、模块、计划、评审人等字段并返回草稿卡，用户在面板中确认后保存。用户想提需求但尚未明确要求直接创建时先调用本工具。需要 productId（zentao_products 查询）与 title；其余字段可选，人员可传账号或姓名，模块/计划可传 id 或名称。',
+    parameters: {
+      productId: { type: 'integer', description: '产品 ID，来自 zentao_products', required: true },
+      title: { type: 'string', description: '研发需求名称', required: true },
+      spec: { type: 'string', description: '需求描述（纯文本，按段落保存）' },
+      verify: { type: 'string', description: '验收标准（纯文本）' },
+      category: { type: 'string', enum: STORY_CATEGORIES, description: '类别，默认 feature' },
+      pri: { type: 'string', enum: STORY_PRIORITIES, description: '优先级 1-4，默认 3' },
+      estimate: { type: 'number', description: '预计工时' },
+      source: { type: 'string', enum: STORY_SOURCES, description: '来源' },
+      sourceNote: { type: 'string', description: '来源备注' },
+      keywords: { type: 'string', description: '关键词' },
+      assignedTo: { type: 'string', description: '指派给（账号或姓名）' },
+      reviewer: { type: 'array', items: { type: 'string' }, description: '评审人列表（账号或姓名）' },
+      needNotReview: { type: 'boolean', description: '不需要评审' },
+      module: { type: 'string', description: '所属模块（id 或名称）' },
+      plan: { type: 'string', description: '所属计划（id 或名称）' },
+      mailto: { type: 'array', items: { type: 'string' }, description: '抄送列表（账号或姓名）' },
+    },
+    output: { schema: { description: '禅道研发需求草稿（不写入）' }, render: renderJson },
+    async execute(args) {
+      if (toolBudgetExceeded()) throw new Error('禅道工具调用超出本小时限额，请稍后再试');
+      const result = await runAction('draftStory', args);
+      if (!result.ok) throw new Error(result.message);
+      return result;
+    },
+    presentCall: presentCall('Draft ZenTao story'),
+    isConcurrencySafe: () => true,
+  }), 'zentao-panel: tool zentao_draft_story');
+
+  ctx.effect(() => ctx.tools.register({
+    name: 'zentao_create_story',
+    description: '在禅道创建一条研发需求（真实写入，需要用户在审批卡中确认后才会执行）。需要 productId 与 title；可选字段同 zentao_draft_story，另支持 draft（保存为草稿）与 branch（多分支产品 id）。仅在面板连接设置开启「允许写操作」后可用；创建后回读校验。字段取值不确定时先调 zentao_draft_story。',
+    parameters: {
+      productId: { type: 'integer', description: '产品 ID，来自 zentao_products', required: true },
+      title: { type: 'string', description: '研发需求名称', required: true },
+      spec: { type: 'string', description: '需求描述（纯文本，按段落保存）' },
+      verify: { type: 'string', description: '验收标准（纯文本）' },
+      category: { type: 'string', enum: STORY_CATEGORIES, description: '类别，默认 feature' },
+      pri: { type: 'string', enum: STORY_PRIORITIES, description: '优先级 1-4，默认 3' },
+      estimate: { type: 'number', description: '预计工时' },
+      source: { type: 'string', enum: STORY_SOURCES, description: '来源' },
+      sourceNote: { type: 'string', description: '来源备注' },
+      keywords: { type: 'string', description: '关键词' },
+      assignedTo: { type: 'string', description: '指派给（账号或姓名）' },
+      reviewer: { type: 'array', items: { type: 'string' }, description: '评审人列表（账号或姓名）' },
+      needNotReview: { type: 'boolean', description: '不需要评审' },
+      module: { type: 'string', description: '所属模块（id 或名称）' },
+      plan: { type: 'string', description: '所属计划（id 或名称）' },
+      branch: { type: 'integer', description: '所属分支 id（多分支产品）' },
+      mailto: { type: 'array', items: { type: 'string' }, description: '抄送列表（账号或姓名）' },
+      draft: { type: 'boolean', description: '保存为草稿（status=draft）' },
+    },
+    output: { schema: { description: '禅道研发需求创建结果' }, render: renderJson },
+    async execute(args, exec) {
+      if (toolBudgetExceeded()) throw new Error('禅道工具调用超出本小时限额，请稍后再试');
+      if (!client.configured) throw new Error('尚未配置禅道连接：请在面板设置中填写地址、账号和密码');
+      if (!config.allowWrites) throw new Error('写操作未启用：请在面板连接设置中开启「允许写操作」后保存');
+      if (!exec?.agent || !exec?.callId) throw new Error('请在 Work 会话中发起创建请求并确认');
+      const title = String(args.title ?? '').trim();
+      if (!title) throw new Error('需求名称不能为空');
+      const productId = Number(args.productId);
+      if (!Number.isInteger(productId) || productId <= 0) throw new Error('productId 必须是正整数');
+      let productName = `#${productId}`;
+      try { productName = (await client.productMeta(productId, exec.signal)).name || productName; } catch { /* keep id */ }
+      const summary = `${productName} · ${title}`;
+      const decision = await ctx.approval.request({
+        agent: exec.agent,
+        callId: exec.rootCallId ?? exec.callId,
+        toolName: 'zentao_create_story',
+        reason: '确认在禅道创建研发需求 · ' + summary,
+        displayReason: { zh: '确认在禅道创建研发需求 · ' + summary, en: 'Create a ZenTao story · ' + summary },
+        signal: exec.signal,
+      });
+      if (decision !== 'allowed-once') throw new Error('这次创建未获确认，需求未提交');
+      exec.signal?.throwIfAborted();
+      const result = await runAction('createStory', args);
+      if (!result.ok) throw new Error(result.message);
+      return result;
+    },
+    presentCall: () => ({ card: 'generic', title: 'Create ZenTao story', kind: 'execute' }),
+    isConcurrencySafe: () => false,
+  }), 'zentao-panel: tool zentao_create_story');
 }
 
 export { name, inject, apply, Config };
