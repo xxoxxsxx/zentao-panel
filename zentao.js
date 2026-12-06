@@ -530,6 +530,117 @@ class ZenTaoClient {
     return true;
   }
 
+  // --- Story creation -----------------------------------------------------
+
+  /** Module tree of one product's stories, flattened to picker options labelled "父 / 子". */
+  async storyModules(productId) {
+    const payload = await this.getJson(`/products/${encodeURIComponent(String(productId))}/story/modules`);
+    const options = [];
+    const walk = (nodes, prefix) => {
+      for (const node of Array.isArray(nodes) ? nodes : []) {
+        if (node?.id == null) continue;
+        const name = String(node.name ?? '').trim();
+        const path = prefix ? `${prefix} / ${name}` : name;
+        options.push({ id: Number(node.id), name: path });
+        if (Array.isArray(node.children) && node.children.length > 0) walk(node.children, path);
+      }
+    };
+    walk(payload?.tree, '');
+    return options;
+  }
+
+  /** Plans of one product ({ id, title }), newest first, without deleted rows. */
+  async productPlans(productId) {
+    const payload = await this.getJson(`/products/${encodeURIComponent(String(productId))}/productplans`);
+    const plans = Array.isArray(payload?.plans) ? payload.plans : [];
+    return plans
+      .filter((plan) => plan && (!plan.deleted || plan.deleted === '0' || plan.deleted === 0))
+      .map((plan) => ({ id: Number(plan.id), title: plan.title ?? String(plan.id) }))
+      .sort((a, b) => b.id - a.id);
+  }
+
+  /** Reviewer accounts and branches of one product, both needed by the create form. */
+  async productMeta(productId) {
+    const payload = await this.getJson(`/products/${encodeURIComponent(String(productId))}`);
+    const product = payload?.product ?? {};
+    const reviewers = Array.isArray(payload?.reviewers)
+      ? payload.reviewers.map((item) => (typeof item === 'string' ? item : item?.account)).filter(Boolean)
+      : String(product.reviewer ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+    const raw = payload?.branches ?? {};
+    const entries = Array.isArray(raw)
+      ? raw.map((branch) => (typeof branch === 'object' ? [branch?.id, branch?.name] : [branch, branch]))
+      : Object.entries(raw);
+    const branches = entries
+      .filter(([id]) => id != null && String(id) !== '0')
+      .map(([id, name]) => ({ id: Number(id), name: name || String(id) }));
+    return { reviewers: [...new Set(reviewers)], branches };
+  }
+
+  /**
+   * Compare a stored title with the submitted one. ZenTao runs
+   * htmlspecialchars over text fields, so decode both sides first.
+   */
+  static sameText(a, b) {
+    const decode = (s) => String(s ?? '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
+    const norm = (s) => decode(decode(String(s ?? ''))).trim();
+    return norm(a) === norm(b);
+  }
+
+  /**
+   * Create one story in a product. REST v2 on this ZenTao version has no
+   * `POST /products/:id/stories` route, but its router falls back to
+   * module/method for unmatched paths, so `story/create` runs the same
+   * controller the web form and `POST /projects/:id/stories` use. The body
+   * must be JSON (the router ignores form-encoded bodies), so attachments
+   * cannot ride along. Plain-text spec/verify are wrapped as HTML paragraphs.
+   * Multi-branch products go through `createTwins`, which reads module/plan
+   * from the `modules`/`plans` arrays, so both forms are sent. The new record
+   * is read back and checked against what was submitted.
+   */
+  async createStory(productId, fields) {
+    const body = {
+      product: Number(productId),
+      title: String(fields.title ?? '').trim(),
+      category: fields.category || 'feature',
+      pri: fields.pri || '3',
+    };
+    if (fields.branch) {
+      body.branch = Number(fields.branch);
+      body.branches = [Number(fields.branch)];
+    }
+    if (fields.module) {
+      body.module = Number(fields.module);
+      body.modules = [Number(fields.module)];
+    }
+    if (fields.plan) {
+      body.plan = [Number(fields.plan)];
+      body.plans = [Number(fields.plan)];
+    }
+    if (fields.assignedTo) body.assignedTo = fields.assignedTo;
+    if (Array.isArray(fields.reviewer) && fields.reviewer.length > 0) body.reviewer = fields.reviewer;
+    if (fields.needNotReview) body.needNotReview = 1;
+    if (fields.source) body.source = fields.source;
+    if (fields.sourceNote) body.sourceNote = fields.sourceNote;
+    if (Array.isArray(fields.mailto) && fields.mailto.length > 0) body.mailto = fields.mailto;
+    if (fields.keywords) body.keywords = fields.keywords;
+    if (fields.estimate !== '' && fields.estimate != null) body.estimate = Number(fields.estimate);
+    if (fields.draft) body.status = 'draft';
+    if (fields.spec) body.spec = ZenTaoClient.commentHtml(fields.spec);
+    if (fields.verify) body.verify = ZenTaoClient.commentHtml(fields.verify);
+
+    const payload = await this.postJson(`/story/create?productID=${encodeURIComponent(String(productId))}`, body);
+    const storyId = Number(payload?.id ?? payload?.storyID ?? payload?.story?.id);
+    if (!Number.isInteger(storyId) || storyId <= 0) {
+      throw new Error('禅道已受理但未返回需求编号，请在禅道中核对');
+    }
+    const detail = await this.story(storyId);
+    if (Number(detail.story.product) !== Number(productId) || !ZenTaoClient.sameText(detail.story.title, body.title)) {
+      throw new Error(`禅道返回的需求 #${storyId} 与提交内容不一致，请在禅道中核对`);
+    }
+    return detail;
+  }
+
   /** Assign a story to an account. Verifies assignedTo after. */
   async assignStory(storyId, assignedTo, comment) {
     const body = { assignedTo };

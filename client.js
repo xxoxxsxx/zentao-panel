@@ -97,7 +97,7 @@ window.__ModuleLoader__.load({
       'settings.baseURL.hint': '例如 https://zentao.example.com/zentao',
       'settings.account': '账号',
       'settings.password': '密码',
-      'settings.allowWrites': '允许写操作（指派/解决/关闭/激活/备注）',
+      'settings.allowWrites': '允许写操作（指派/解决/关闭/激活/备注/提需求）',
       'settings.save': '保存并登录',
       'settings.saving': '正在验证…',
       'settings.connected': '已连接：{account}@{baseURL}',
@@ -179,6 +179,55 @@ window.__ModuleLoader__.load({
       'meta.stage.verified': '已验收',
       'meta.stage.released': '已发布',
       'meta.stage.closed': '已关闭',
+      // create story
+      'create.button': '提需求',
+      'create.title': '提研发需求',
+      'create.product': '所属产品',
+      'create.product.required': '请选择产品',
+      'create.branch': '所属分支',
+      'create.module': '所属模块',
+      'create.plan': '所属计划',
+      'create.reviewer': '评审人',
+      'create.needNotReview': '不需要评审',
+      'create.assignedTo': '指派给',
+      'create.category': '类别',
+      'create.category.feature': '功能',
+      'create.category.interface': '接口',
+      'create.category.performance': '性能',
+      'create.category.safe': '安全',
+      'create.category.experience': '体验',
+      'create.category.improve': '改进',
+      'create.category.other': '其他',
+      'create.name': '研发需求名称',
+      'create.pri': '优先级',
+      'create.estimate': '预计工时',
+      'create.spec': '描述',
+      'create.verify': '验收标准',
+      'create.source': '来源',
+      'create.sourceNote': '来源备注',
+      'create.source.customer': '客户',
+      'create.source.user': '用户',
+      'create.source.po': '产品经理',
+      'create.source.market': '市场',
+      'create.source.service': '客服',
+      'create.source.operation': '运营',
+      'create.source.support': '技术支持',
+      'create.source.competitor': '竞争对手',
+      'create.source.partner': '合作伙伴',
+      'create.source.dev': '开发人员',
+      'create.source.tester': '测试人员',
+      'create.source.bug': 'Bug',
+      'create.source.forum': '论坛',
+      'create.source.other': '其他',
+      'create.mailto': '抄送给',
+      'create.keywords': '关键词',
+      'create.save': '保存',
+      'create.saveDraft': '保存草稿',
+      'create.saving': '正在提交…',
+      'create.cancel': '取消',
+      'create.hint': '描述与验收标准按纯文本段落保存；暂不支持上传附件和图片，可在创建后到禅道网页端补充。',
+      'create.writesDisabled': '写操作未开启，请在「连接」设置中开启后提需求',
+      'detail.openInZenTao': '在禅道中打开',
     };
 
     const en = {
@@ -240,7 +289,7 @@ window.__ModuleLoader__.load({
       'settings.baseURL.hint': 'e.g. https://zentao.example.com/zentao',
       'settings.account': 'Account',
       'settings.password': 'Password',
-      'settings.allowWrites': 'Allow write actions (assign/resolve/close/activate/comment)',
+      'settings.allowWrites': 'Allow write actions (assign/resolve/close/activate/comment/create story)',
       'settings.save': 'Save & sign in',
       'settings.saving': 'Verifying…',
       'settings.connected': 'Connected: {account}@{baseURL}',
@@ -321,6 +370,55 @@ window.__ModuleLoader__.load({
       'meta.stage.verified': 'Verified',
       'meta.stage.released': 'Released',
       'meta.stage.closed': 'Closed',
+      // create story
+      'create.button': 'New story',
+      'create.title': 'Create story',
+      'create.product': 'Product',
+      'create.product.required': 'Select a product',
+      'create.branch': 'Branch',
+      'create.module': 'Module',
+      'create.plan': 'Plan',
+      'create.reviewer': 'Reviewers',
+      'create.needNotReview': 'No review needed',
+      'create.assignedTo': 'Assign to',
+      'create.category': 'Category',
+      'create.category.feature': 'Feature',
+      'create.category.interface': 'Interface',
+      'create.category.performance': 'Performance',
+      'create.category.safe': 'Security',
+      'create.category.experience': 'Experience',
+      'create.category.improve': 'Improvement',
+      'create.category.other': 'Other',
+      'create.name': 'Story title',
+      'create.pri': 'Priority',
+      'create.estimate': 'Estimate (hours)',
+      'create.spec': 'Description',
+      'create.verify': 'Acceptance criteria',
+      'create.source': 'Source',
+      'create.sourceNote': 'Source note',
+      'create.source.customer': 'Customer',
+      'create.source.user': 'User',
+      'create.source.po': 'Product owner',
+      'create.source.market': 'Market',
+      'create.source.service': 'Service',
+      'create.source.operation': 'Operation',
+      'create.source.support': 'Support',
+      'create.source.competitor': 'Competitor',
+      'create.source.partner': 'Partner',
+      'create.source.dev': 'Developer',
+      'create.source.tester': 'Tester',
+      'create.source.bug': 'Bug',
+      'create.source.forum': 'Forum',
+      'create.source.other': 'Other',
+      'create.mailto': 'CC',
+      'create.keywords': 'Keywords',
+      'create.save': 'Save',
+      'create.saveDraft': 'Save as draft',
+      'create.saving': 'Submitting…',
+      'create.cancel': 'Cancel',
+      'create.hint': 'Description and acceptance criteria are saved as plain-text paragraphs. Attachments are not supported here; add them in the ZenTao web UI after creating.',
+      'create.writesDisabled': 'Writes are disabled — enable them in the Connect dialog to create stories',
+      'detail.openInZenTao': 'Open in ZenTao',
     };
 
     /** One JSON call through the Host proxy route. */
@@ -483,6 +581,165 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Option lists mirroring the ZenTao story form's lang lists. */
+    const STORY_CATEGORIES = ['feature', 'interface', 'performance', 'safe', 'experience', 'improve', 'other'];
+    const STORY_SOURCES = ['customer', 'user', 'po', 'market', 'service', 'operation', 'support', 'competitor', 'partner', 'dev', 'tester', 'bug', 'forum', 'other'];
+    const STORY_PRIORITIES = ['1', '2', '3', '4'];
+
+    /** "realname (account)" when the real name is known, else the account. */
+    function accountLabel(users, account) {
+      const user = (users ?? []).find((item) => item.account === account);
+      return user && user.realname && user.realname !== account ? `${user.realname} (${account})` : account;
+    }
+
+    /**
+     * "提需求" dialog. Fields follow the ZenTao web form's order. Product
+     * pickers (modules, plans, reviewers, branches) reload when the product
+     * changes; reviewers default to the product's configured list.
+     */
+    function CreateStoryDialog({ t, products, productId, onClose, onCreated }) {
+      const [product, setProduct] = React.useState(typeof productId === 'number' ? String(productId) : '');
+      const [options, setOptions] = React.useState(null);
+      const [optionsError, setOptionsError] = React.useState(null);
+      const [branch, setBranch] = React.useState('');
+      const [module, setModule] = React.useState('');
+      const [plan, setPlan] = React.useState('');
+      const [reviewer, setReviewer] = React.useState([]);
+      const [needNotReview, setNeedNotReview] = React.useState(false);
+      const [assignedTo, setAssignedTo] = React.useState('');
+      const [category, setCategory] = React.useState('feature');
+      const [title, setTitle] = React.useState('');
+      const [pri, setPri] = React.useState('3');
+      const [estimate, setEstimate] = React.useState('');
+      const [spec, setSpec] = React.useState('');
+      const [verify, setVerify] = React.useState('');
+      const [source, setSource] = React.useState('');
+      const [sourceNote, setSourceNote] = React.useState('');
+      const [mailto, setMailto] = React.useState([]);
+      const [keywords, setKeywords] = React.useState('');
+      const [busy, setBusy] = React.useState(false);
+      const [error, setError] = React.useState(null);
+
+      React.useEffect(() => {
+        setOptions(null);
+        setOptionsError(null);
+        setBranch('');
+        setModule('');
+        setPlan('');
+        setReviewer([]);
+        setNeedNotReview(false);
+        if (!product) return undefined;
+        let cancelled = false;
+        api('storyFormOptions', { productId: Number(product) }).then((payload) => {
+          if (cancelled) return;
+          setOptions(payload);
+          setReviewer(payload.defaultReviewers ?? []);
+          if ((payload.branches ?? []).length > 0) setBranch(String(payload.branches[0].id));
+        }, (err) => {
+          if (!cancelled) setOptionsError(err);
+        });
+        return () => { cancelled = true; };
+      }, [product]);
+
+      const users = options?.users ?? [];
+      const branches = options?.branches ?? [];
+      const modules = options?.modules ?? [];
+      const plans = options?.plans ?? [];
+      const reviewers = options?.reviewers ?? [];
+      const productIdNum = Number(product);
+      const canSubmit = options !== null
+        && Number.isInteger(productIdNum) && productIdNum > 0
+        && title.trim().length > 0
+        && (needNotReview || reviewer.length > 0)
+        && (branches.length === 0 || branch !== '');
+
+      const submit = (draft) => {
+        setBusy(true);
+        setError(null);
+        api('createStory', {
+          productId: productIdNum,
+          title: title.trim(),
+          branch: branch || undefined,
+          module: module || undefined,
+          plan: plan || undefined,
+          assignedTo: assignedTo || undefined,
+          category,
+          pri,
+          estimate: estimate === '' ? undefined : estimate,
+          source: source || undefined,
+          sourceNote: source && sourceNote ? sourceNote : undefined,
+          reviewer: needNotReview ? [] : reviewer,
+          needNotReview,
+          mailto,
+          keywords: keywords.trim() || undefined,
+          spec: spec.trim() || undefined,
+          verify: verify.trim() || undefined,
+          draft,
+        }).then((payload) => {
+          setBusy(false);
+          onCreated(payload.story);
+        }, (err) => {
+          setBusy(false);
+          setError(err);
+        });
+      };
+
+      const input = { disabled: busy };
+      const field = (label, control, span) => h('label', { className: `zentao-field${span ? ' zentao-form-span' : ''}` },
+          h('span', { className: 'zentao-field-label' }, label), control);
+      const select = (value, onChange, children) => h('select', { className: 'zentao-select', value, ...input, onChange: (e) => onChange(e.target.value) }, children);
+      const none = h('option', { key: 'none', value: '' }, '—');
+      const multi = (value, onChange, accounts, extra) => h('select', {
+        className: 'zentao-select zentao-multi', multiple: true, size: 4, ...input, ...extra, value,
+        onChange: (e) => onChange(Array.from(e.target.selectedOptions).map((option) => option.value)),
+      }, accounts.map((account) => h('option', { key: account, value: account }, accountLabel(users, account))));
+
+      return h('div', { className: 'zentao-dialog-backdrop', onClick: onClose },
+        h('div', { className: 'zentao-dialog zentao-dialog-wide', role: 'dialog', 'aria-label': t('create.title'), onClick: (e) => e.stopPropagation() },
+          h('h2', { className: 'zentao-dialog-title' }, t('create.title')),
+          h('div', { className: 'zentao-form-grid' },
+            typeof productId === 'number' ? null
+              : field(t('create.product'), select(product, setProduct,
+                  [h('option', { key: '', value: '' }, t('create.product.required')),
+                    ...(products ?? []).map((item) => h('option', { key: item.id, value: String(item.id) }, item.name))])),
+            branches.length > 0
+              ? field(t('create.branch'), select(branch, setBranch, [none, ...branches.map((item) => h('option', { key: item.id, value: String(item.id) }, item.name))]))
+              : null,
+            field(t('create.module'), select(module, setModule, [none, ...modules.map((item) => h('option', { key: item.id, value: String(item.id) }, item.name))])),
+            field(t('create.plan'), select(plan, setPlan, [none, ...plans.map((item) => h('option', { key: item.id, value: String(item.id) }, `#${item.id} ${item.title}`))])),
+            field(t('create.reviewer'),
+              multi(needNotReview ? [] : reviewer, setReviewer, reviewers, { size: 3, disabled: busy || needNotReview }), true),
+            h('label', { className: 'zentao-check zentao-form-span' },
+              h('input', { type: 'checkbox', checked: needNotReview, disabled: busy, onChange: (e) => setNeedNotReview(e.target.checked) }),
+              h('span', null, t('create.needNotReview'))),
+            field(t('create.assignedTo'), select(assignedTo, setAssignedTo, [none, ...users.map((user) => h('option', { key: user.account, value: user.account }, accountLabel(users, user.account)))])),
+            field(t('create.category'), select(category, setCategory, STORY_CATEGORIES.map((value) => h('option', { key: value, value }, t(`create.category.${value}`))))),
+            field(t('create.name'), h('input', { type: 'text', className: 'zentao-input', value: title, maxLength: 255, ...input, onChange: (e) => setTitle(e.target.value) }), true),
+            field(t('create.pri'), select(pri, setPri, STORY_PRIORITIES.map((value) => h('option', { key: value, value }, value)))),
+            field(t('create.estimate'), h('input', { type: 'number', className: 'zentao-input', min: 0, step: '0.5', value: estimate, ...input, onChange: (e) => setEstimate(e.target.value) })),
+            field(t('create.spec'), h('textarea', { className: 'zentao-textarea', rows: 5, value: spec, ...input, onChange: (e) => setSpec(e.target.value) }), true),
+            field(t('create.verify'), h('textarea', { className: 'zentao-textarea', rows: 4, value: verify, ...input, onChange: (e) => setVerify(e.target.value) }), true),
+            field(t('create.source'), select(source, setSource, [none, ...STORY_SOURCES.map((value) => h('option', { key: value, value }, t(`create.source.${value}`)))])),
+            field(t('create.sourceNote'), h('input', { type: 'text', className: 'zentao-input', value: sourceNote, ...input, disabled: busy || !source, onChange: (e) => setSourceNote(e.target.value) })),
+            field(t('create.mailto'), multi(mailto, setMailto, users.map((user) => user.account)), true),
+            field(t('create.keywords'), h('input', { type: 'text', className: 'zentao-input', value: keywords, ...input, onChange: (e) => setKeywords(e.target.value) }), true),
+          ),
+          h('p', { className: 'zentao-hint' }, t('create.hint')),
+          optionsError !== null
+            ? h('div', { className: 'zentao-dialog-error', role: 'alert' }, optionsError.message ?? String(optionsError))
+            : null,
+          error !== null
+            ? h('div', { className: 'zentao-dialog-error', role: 'alert' }, error.message ?? String(error))
+            : null,
+          h('div', { className: 'zentao-dialog-actions' },
+            h('button', { type: 'button', className: 'zentao-button', onClick: onClose, disabled: busy }, t('create.cancel')),
+            h('button', { type: 'button', className: 'zentao-button', disabled: busy || !canSubmit, onClick: () => submit(true) }, t('create.saveDraft')),
+            h('button', { type: 'button', className: 'zentao-button zentao-button-primary', disabled: busy || !canSubmit, onClick: () => submit(false) },
+              busy ? t('create.saving') : t('create.save'))),
+        ),
+      );
+    }
+
     /** One write action's inline form inside the detail pane. */
     function ActionForm({ t, entity, record, op, users, onDone, onError }) {
       const [assignedTo, setAssignedTo] = React.useState('');
@@ -619,8 +876,19 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /** Web URL of one record's ZenTao page (query form works in every URL mode). */
+    function zentaoPageUrl(baseURL, module, id) {
+      return baseURL ? `${String(baseURL).replace(/\/+$/, '')}/index.php?m=${module}&f=view&${module}ID=${id}` : null;
+    }
+
+    /** Link to the record's page on the ZenTao site. */
+    function OpenInZenTao({ t, baseURL, module, id }) {
+      const href = zentaoPageUrl(baseURL, module, id);
+      return href ? h('a', { className: 'zentao-button zentao-link-button', href, target: '_blank', rel: 'noreferrer' }, t('detail.openInZenTao')) : null;
+    }
+
     /** Right pane: one record's detail (bug or story) with write actions. */
-    function RecordDetail({ t, entity, recordId, allowWrites, onLoad, onChanged }) {
+    function RecordDetail({ t, entity, recordId, allowWrites, baseURL, onLoad, onChanged }) {
       const [state, setState] = React.useState({ status: 'loading', detail: null, error: null });
       const reload = React.useCallback(() => {
         setState({ status: 'loading', detail: null, error: null });
@@ -658,6 +926,7 @@ window.__ModuleLoader__.load({
         return h('div', { className: 'zentao-detail' },
           h('div', { className: 'zentao-detail-head' },
             h('h2', { className: 'zentao-detail-title' }, `#${story.id} ${story.title}`),
+            h(OpenInZenTao, { t, baseURL, module: 'story', id: story.id }),
             h(SendToChat, { t, entity, recordId: story.id }),
           ),
           h('div', { className: 'zentao-meta-grid' }, rows.map(([label, value]) => (
@@ -691,6 +960,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'zentao-detail' },
         h('div', { className: 'zentao-detail-head' },
           h('h2', { className: 'zentao-detail-title' }, `#${bug.id} ${bug.title}`),
+          h(OpenInZenTao, { t, baseURL, module: 'bug', id: bug.id }),
           h(SendToChat, { t, entity, recordId: bug.id }),
         ),
         h('div', { className: 'zentao-meta-grid' }, rows.map(([label, value]) => (
@@ -723,6 +993,7 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = React.useState(false);
       const [error, setError] = React.useState(null);
       const [selectedId, setSelectedId] = React.useState(null);
+      const [createOpen, setCreateOpen] = React.useState(false);
 
       const configured = connection?.configured === true;
 
@@ -809,6 +1080,14 @@ window.__ModuleLoader__.load({
         setRecords(null);
       };
 
+      // A new story is selected right away; the detail pane loads it by id while
+      // the list reloads around it.
+      const onStoryCreated = (story) => {
+        setCreateOpen(false);
+        setSelectedId(Number(story.id));
+        loadRecords();
+      };
+
       const rows = React.useMemo(() => {
         if (!records) return [];
         const account = connection?.account ?? '';
@@ -877,6 +1156,12 @@ window.__ModuleLoader__.load({
         showSettings
           ? h(ConnectionDialog, { t, status: connection, onClose: () => setShowSettings(false), onSaved: onConnectionSaved })
           : null,
+        createOpen
+          ? h(CreateStoryDialog, {
+              t, products, productId: typeof productId === 'number' ? productId : null,
+              onClose: () => setCreateOpen(false), onCreated: onStoryCreated,
+            })
+          : null,
         !configured
           ? h('div', { className: 'zentao-error', role: 'alert' },
               h('strong', null, t('error.title')),
@@ -943,10 +1228,19 @@ window.__ModuleLoader__.load({
           : configured
             ? h('div', { className: 'zentao-body' },
                 h('div', { className: 'zentao-list', ref: listRef },
-                  h('div', { className: 'zentao-list-head', role: 'status' },
-                    records === null || loading
-                      ? t('list.loading')
-                      : t('list.count', { total, shown: rows.length })),
+                  h('div', { className: 'zentao-list-head' },
+                    h('span', { role: 'status' },
+                      records === null || loading
+                        ? t('list.loading')
+                        : t('list.count', { total, shown: rows.length })),
+                    entity === 'stories'
+                      ? h('button', {
+                          type: 'button', className: 'zentao-button zentao-list-create',
+                          disabled: loading || !connection?.allowWrites,
+                          title: connection?.allowWrites ? undefined : t('create.writesDisabled'),
+                          onClick: () => setCreateOpen(true),
+                        }, t('create.button'))
+                      : null),
                   focusHint !== null && records !== null && !loading
                     ? h('div', { className: 'zentao-list-focus', role: 'status' },
                         t('list.focusHint', { id: focusHint }))
@@ -965,7 +1259,7 @@ window.__ModuleLoader__.load({
                     ? h('div', { className: 'zentao-detail-empty' },
                         h('h2', null, t('detail.empty.title')),
                         h('p', null, t('detail.empty.body')))
-                    : h(RecordDetail, { key: `${entity}:${selectedId}`, t, entity, recordId: selectedId, allowWrites: connection?.allowWrites === true, onLoad: loadRecords, onChanged: loadRecords })),
+                    : h(RecordDetail, { key: `${entity}:${selectedId}`, t, entity, recordId: selectedId, allowWrites: connection?.allowWrites === true, baseURL: connection?.baseURL ?? null, onLoad: loadRecords, onChanged: loadRecords })),
               )
             : null,
       );
@@ -1246,7 +1540,8 @@ window.__ModuleLoader__.load({
 .zentao-button:disabled { opacity: 0.55; cursor: default; }
 .zentao-body { display: flex; gap: 16px; flex: 1; min-height: 0; }
 .zentao-list { width: 380px; min-width: 280px; display: flex; flex-direction: column; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-layer-1); overflow: hidden; }
-.zentao-list-head { padding: 8px 12px; font-size: 12px; color: var(--dsw-alias-label-secondary); border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.zentao-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; font-size: 12px; color: var(--dsw-alias-label-secondary); border-bottom: 1px solid var(--dsw-alias-border-l1); }
+.zentao-list-create { padding: 3px 10px; font-size: 12px; white-space: nowrap; }
 .zentao-list-rows { overflow: auto; flex: 1; min-height: 0; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
 .zentao-list-empty { padding: 24px 12px; text-align: center; color: var(--dsw-alias-label-secondary); font-size: 13px; }
 .zentao-list-notice, .zentao-list-focus { margin: 6px 8px 0; padding: 6px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-2); font-size: 12px; color: var(--dsw-alias-label-secondary); }
@@ -1298,6 +1593,13 @@ window.__ModuleLoader__.load({
 .zentao-dialog { display: flex; flex-direction: column; gap: 12px; width: 420px; max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); overflow: auto; padding: 20px; border: 1px solid var(--dsw-alias-border-l2); border-radius: 12px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 12px 40px rgb(0 0 0 / 0.25); }
 .zentao-dialog-title { margin: 0; font-size: 15px; font-weight: 600; }
 .zentao-dialog .zentao-input { min-width: 0; width: 100%; }
+.zentao-dialog .zentao-select, .zentao-dialog .zentao-textarea { min-width: 0; width: 100%; }
+.zentao-dialog-wide { width: 640px; }
+.zentao-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+.zentao-form-span { grid-column: 1 / -1; }
+.zentao-multi { padding: 4px; }
+.zentao-hint { margin: 0; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.zentao-link-button { display: inline-block; text-decoration: none; }
 .zentao-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dsw-alias-label-primary); }
 .zentao-dialog-error { font-size: 12px; color: var(--dsw-alias-state-error-primary); overflow-wrap: anywhere; }
 .zentao-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }

@@ -205,6 +205,49 @@ function apply(ctx, config) {
         if (!Number.isInteger(fileId) || fileId <= 0) return { ok: false, code: 'bad-request', message: 'fileId 必须是正整数' };
         return { ok: true, file: await client.fileMeta(fileId) };
       }
+      case 'storyFormOptions': {
+        const productId = Number(args.productId);
+        if (!Number.isInteger(productId) || productId <= 0) return { ok: false, code: 'bad-request', message: 'productId 必须是正整数' };
+        if (!client.configured) return { ok: false, code: 'not-configured', message: '尚未配置禅道连接' };
+        // Modules, plans, and users are optional pickers: an instance may deny
+        // them, in which case the form simply offers no choices. Reviewers
+        // and branches come from the product itself and must load. Like the
+        // web form, reviewers fall back to every user when the product has
+        // none configured; only configured reviewers are preselected.
+        const [meta, modules, plans, users] = await Promise.all([
+          client.productMeta(productId),
+          client.storyModules(productId).catch(() => []),
+          client.productPlans(productId).catch(() => []),
+          client.users().catch(() => []),
+        ]);
+        const reviewers = meta.reviewers.length > 0 ? meta.reviewers : users.map((user) => user.account);
+        return { ok: true, reviewers, defaultReviewers: meta.reviewers, branches: meta.branches, modules, plans, users };
+      }
+      case 'createStory': {
+        if (!client.configured) return { ok: false, code: 'not-configured', message: '尚未配置禅道连接' };
+        if (!config.allowWrites) return { ok: false, code: 'writes-disabled', message: '写操作未启用：请在连接设置中开启「允许写操作」后保存' };
+        const productId = Number(args.productId);
+        if (!Number.isInteger(productId) || productId <= 0) return { ok: false, code: 'bad-request', message: 'productId 必须是正整数' };
+        const title = String(args.title ?? '').trim();
+        if (!title) return { ok: false, code: 'bad-request', message: '需求名称不能为空' };
+        if (title.length > 255) return { ok: false, code: 'bad-request', message: '需求名称不能超过 255 个字符' };
+        const needNotReview = args.needNotReview === true;
+        const reviewer = Array.isArray(args.reviewer) ? args.reviewer.map(String).filter(Boolean) : [];
+        if (!needNotReview && reviewer.length === 0) return { ok: false, code: 'bad-request', message: '请选择评审人，或勾选「不需要评审」' };
+        if (args.estimate !== undefined && args.estimate !== '' && !(Number(args.estimate) >= 0)) return { ok: false, code: 'bad-request', message: '预计工时必须是不小于 0 的数字' };
+        try {
+          const detail = await client.createStory(productId, {
+            title, reviewer, needNotReview,
+            branch: args.branch, module: args.module, plan: args.plan, assignedTo: args.assignedTo,
+            category: args.category, pri: args.pri, estimate: args.estimate,
+            source: args.source, sourceNote: args.sourceNote, mailto: args.mailto, keywords: args.keywords,
+            draft: args.draft === true, spec: args.spec, verify: args.verify,
+          });
+          return { ok: true, ...detail };
+        } catch (error) {
+          return { ok: false, code: 'write-failed', message: describeError(error) };
+        }
+      }
       // --- Write operations (guarded by the allowWrites switch) ---
       case 'write': {
         if (!client.configured) return { ok: false, code: 'not-configured', message: '尚未配置禅道连接' };
